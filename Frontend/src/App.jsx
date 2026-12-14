@@ -40,10 +40,6 @@ const App = () => {
         path="/search/images"
         element={<Images/>}
         />
-        <Route
-        path="/app"
-        element={<App/>}
-        />
       </Routes>
     </BrowserRouter>
   );

@@ -24,6 +24,20 @@ const pageSchema=new mongoose.Schema({
     links: [{
         type:String,
     }],
+    images:[{
+    src: {
+      type: String,
+      trim: true
+    },
+    alt: {
+      type: String,
+      default: ""
+    },
+    title: {
+      type: String,
+      default: ""
+    }
+    }],
     crawledAt: {
         type:Date,
         default:Date.now

@@ -5,109 +5,104 @@ import searchPages from "./search/Search.js";
 import cors from "cors";
 import SearchHistory from "./models/History.js";
 
-const app= express()
-app.use(express.json())
+const app = express();
+app.use(express.json());
 
-app.use(cors({
-    origin: "http://localhost:5173"
-}));
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+  }),
+);
 
 app.get("/", (req, res) => {
-    res.send("Inquira Crawler is Running");
+  res.send("Inquira Crawler is Running");
 });
 
-
 app.post("/api/crawler/start", async (req, res) => {
-    try {
-        const { url, maxPages = 20 } = req.body;
+  try {
+    const { url, maxPages = 20 } = req.body;
 
-        if (!url || !Number.isInteger(maxPages) ||
-            maxPages < 1 || maxPages > 100) {
-            return res.status(400).json({
-                message: "Provide a URL and maxPages between 1 and 100"
-            });
-        }
-
-        const parsedURL = new URL(url);
-
-        if (!["http:", "https:"].includes(parsedURL.protocol)) {
-            return res.status(400).json({
-                message: "Only HTTP and HTTPS URLs are supported"
-            });
-        }
-
-        // Start crawling
-        const count = await crawler(url, maxPages);
-
-        res.json({
-            message: "Crawling completed",
-            pagesSaved: count
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
+    if (!url || !Number.isInteger(maxPages) || maxPages < 1 || maxPages > 100) {
+      return res.status(400).json({
+        message: "Provide a URL and maxPages between 1 and 100",
+      });
     }
+
+    const parsedURL = new URL(url);
+
+    if (!["http:", "https:"].includes(parsedURL.protocol)) {
+      return res.status(400).json({
+        message: "Only HTTP and HTTPS URLs are supported",
+      });
+    }
+
+    // Start crawling
+    const count = await crawler(url, maxPages);
+
+    res.json({
+      message: "Crawling completed",
+      pagesSaved: count,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
 });
 
 app.post("/api/index/build", async (req, res) => {
-    try {
-        await buildIndex();
+  try {
+    await buildIndex();
 
-        res.json({
-            message: "Inverted index created successfully"
-        });
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
-    }
+    res.json({
+      message: "Inverted index created successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
 });
 
 app.get("/api/search", async (req, res) => {
-    try {
-        const { q } = req.query;
+  try {
+    const { q } = req.query;
 
-        if (!q || !q.trim()) {
-            return res.status(400).json({
-                message: "Please provide a search query"
-            });
-        }
-
-        const results = await searchPages(q);
-
-        res.json({
-            query: q,
-            totalResults: results.length,
-            results
-        });
-
-        const history = await SearchHistory.create({
-        query: q.trim()
-});
-
-    } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
+    if (!q || !q.trim()) {
+      return res.status(400).json({
+        message: "Please provide a search query",
+      });
     }
+
+    const results = await searchPages(q);
+
+    res.json({
+      query: q,
+      totalResults: results.length,
+      results: results.map(({ images, ...page }) => page),
+    });
+
+    const history = await SearchHistory.create({
+      query: q.trim(),
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
 });
 // Get all search history
 app.get("/api/history", async (req, res) => {
   try {
-    const history = await SearchHistory.find()
-      .sort({ searchedAt: -1 });
+    const history = await SearchHistory.find().sort({ searchedAt: -1 });
 
     res.status(200).json({
       totalHistory: history.length,
-      history
+      history,
     });
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -120,18 +115,17 @@ app.delete("/api/history/:id", async (req, res) => {
 
     if (!deletedHistory) {
       return res.status(404).json({
-        message: "Search history not found"
+        message: "Search history not found",
       });
     }
 
     res.status(200).json({
       message: "Search history deleted successfully",
-      deletedHistory
+      deletedHistory,
     });
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
     });
   }
 });
@@ -143,16 +137,49 @@ app.delete("/api/history", async (req, res) => {
 
     res.status(200).json({
       message: "All search history cleared successfully",
-      deletedCount: result.deletedCount
+      deletedCount: result.deletedCount,
     });
-
   } catch (error) {
     res.status(500).json({
-      message: error.message
+      message: error.message,
+    });
+  }
+});
+app.get("/api/images", async (req, res) => {
+  try {
+    const { q } = req.query;
+
+    if (!q || !q.trim()) {
+      return res.status(400).json({
+        message: "Please provide a search query",
+      });
+    }
+
+    // Find webpages matching the query
+    const results = await searchPages(q.trim());
+
+    // Extract images from matching webpages
+    const images = results.flatMap((page) =>
+      (page.images || []).map((image) => ({
+        src: image.src,
+        alt: image.alt,
+        title: image.title,
+        pageTitle: page.title,
+        pageUrl: page.url,
+      })),
+    );
+
+    res.status(200).json({
+      query: q,
+      totalImages: images.length,
+      images,
+    });
+    console.log("Matching pages:", results.length);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
     });
   }
 });
 
-
-
-export default app
+export default app;

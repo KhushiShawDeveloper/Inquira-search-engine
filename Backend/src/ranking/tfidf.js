@@ -87,6 +87,7 @@ async function rankPages(query) {
             title: page.title,
             url: page.url,
             description: page.description,
+            images: page.images || [],
             score: Number(score.toFixed(6))
         };
     });
