@@ -1,5 +1,4 @@
-import Page from "../models/page.js";
-import InvertedIndex from "../models/Invertedindex.js";
+
 import rankPages from "../ranking/tfidf.js";
 
 async function searchPages(query) {
