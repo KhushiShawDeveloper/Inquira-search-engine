@@ -113,7 +113,7 @@ const Images = () => {
       </div>
 
       {/* Images container */}
-      <div className="w-full mx-auto px-5 py-8">
+      <div className="w-full mx-auto px-5 py-8 bg-white">
 
         {/* Section heading */}
         <div className="flex items-center justify-between mb-6">
