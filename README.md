@@ -6,6 +6,28 @@ Inquira is a lightweight web search engine built to explore the fundamental conc
 
 Built using React, Node.js, Express.js, and MongoDB, Inquira provides practical insights into web crawling, information retrieval, search ranking, and image retrieval.
 
+## 🌐 Live Demo
+
+Explore Inquira here:
+
+**[Visit Live Website](https://inquira-frontend-drab.vercel.app)**
+
+**[GitHub Repository](https://github.com/KhushiShawDeveloper/Inquira-search-engine)**
+
+## 📸 Screenshots
+
+### Home Page
+![Inquira Home Page](screenshots/homepage.png)
+
+### Web Search
+![Inquira Web Search](screenshots/web-search.png)
+
+### Image Search
+![Inquira Image Search](screenshots/image-search.png)
+
+### Search History
+![Inquira Search History](screenshots/search-history.png)
+
 ## Features
 
 - **Web Crawling:** Fetch webpages using Axios.
